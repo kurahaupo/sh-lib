@@ -1,0 +1,22 @@
+case $TERM in
+  screen)
+    # Generate a strict, single-line, base64 compiled description of screen-256color-rvso
+    if [[ -n "$STY" ]]
+    then
+        # Compile the custom definition in temporary RAM
+
+        # Use tic to compile it to stdout (-Q2 prints base64 format natively in newer ncurses)
+        # If using older ncurses, we fall back to a standard pipe manually
+        TERM=screen-256color-rvso
+        TERMINFO=b64:$(
+            tdir=/tmp/tmp$$terminfo
+            printf "%s|screen with forced inverse standout,\n\tsmso=\\\\E[7m, rmso=\\\\E[27m,\n\tuse=screen-256color,\n" "$TERM" |
+            tic -o "$tdir" - &&
+            base64 -w0 "$tdir/${TERM:0:1}/$TERM" &&
+            rm -fr "$tdir"
+        )
+        LC__TERMINFO=$TERMINFO
+
+        export LC__TERMINFO TERM TERMINFO
+    fi ;;
+esac
