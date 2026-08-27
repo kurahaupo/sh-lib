@@ -1,0 +1,77 @@
+#
+# By default, sshd will accept all variables whose names start with ‘LC_’.
+# The purpose of this is to extract such variables and apply them to
+# the corresponding usable variable.
+#
+
+for v in "${!LC__@}"
+do
+    case $u in
+
+        # read-only vars
+        EGID |\
+        EUID |\
+        GID |\
+        GROUPS |\
+        OPTERR |\
+        OPTIND |\
+        PIPESTATUS |\
+        PPID |\
+        UID |\
+        '') continue ;;
+
+        # vars that contain code fragments or that control code execution
+        *CLOSE | *EXEC | *OPEN | *PATH |\
+        BASH |\
+        PAGER |\
+        PERL* |\
+        PROMPT_COMMAND |\
+        '') continue ;;
+
+        # shell internal controls
+        BASHOPTS |\
+        CDPATH |\
+        COMP_* |\
+        DIRSTACK |\
+        HIST* |\
+        IFS |\
+        OLDPWD |\
+        PWD |\
+        SHELLOPTS |\
+        '') continue ;;
+
+        # other Bash magic
+        BASH* |\
+        SHLVL |\
+        '') continue ;;
+
+        # System pre-defined
+        HOST* |\
+        MACH* |\
+        LOGNAME |\
+        USER |\
+        OSTYPE |\
+        '') continue ;;
+
+        # host-local stuff
+        DBUS_* |\
+        DISPLAY |\
+        GDM* |\
+        GTK* |\
+        XDG_* |\
+        '') continue ;;
+
+      # PS[0-9]* |\
+      # '') continue ;;
+
+        # things that are not valid variable names
+        *[!_A-Za-z0-9]* |\
+        '') continue ;;
+
+        *)
+            u=${v#LC__}
+            printf -v "$u" %s "${!v}"
+            export "$u"
+
+    esac
+done
