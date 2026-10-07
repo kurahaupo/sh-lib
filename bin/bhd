@@ -1,0 +1,76 @@
+#!/bin/bash
+
+# Bash implementation of HexDump
+
+main() {
+    ex=0
+
+    (( proc_size = 1 << 6,
+       read_size = proc_size << 10 ))
+
+    if (($#))
+    then
+        for f do
+            one <"$f" "$f" || ex=$?
+        done
+    else
+        one '(stdin)'  || ex=$?
+    fi
+    exit "$ex"
+}
+
+one() {
+    local name=$1 IFS=
+    addr=0
+    while
+        (( rl = read_size - addr % read_size ))
+        read -r -d '' -n "$rl" blk
+    do
+        got_raw "$blk"
+        got_byte 0
+    done
+    got_raw "$blk"
+    got_eof
+}
+
+got_raw() {
+    local s=$1 l i c o
+    for ((l=${#s}, i=0; i<l; ++i)) do
+        printf -v o '%u' "'${s:i:1}"
+        got_byte "$o"
+    done
+}
+
+got_byte() {
+    B+=("$@")
+    set --
+    while ((${#B[@]} >= proc_size))
+    do
+        got_block 0 "${B[@]:0:proc_size}"
+        (( addr += proc_size ))
+        B=( "${B[@]:proc_size}" )
+    done
+}
+
+got_eof() {
+    if ((${#B[@]} > 0))
+    then
+        got_block 1 "${B[@]}"
+        (( addr += ${#B[@]} ))
+        B=()
+    fi
+    printf '%05x *\n' "$addr"
+}
+
+got_block() {
+    local eof=$1
+    shift
+    if ((addr == 0)) ; then
+        printf '%s:\n' "$name"
+    fi
+    printf '%05x |' "$addr"
+    printf ' %02x' "$@"
+    printf '\n'
+}
+
+main "$@"
