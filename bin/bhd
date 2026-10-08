@@ -8,6 +8,14 @@ main() {
     (( proc_size = 1 << 6,
        read_size = proc_size << 10 ))
 
+    while [[ $1 = -* ]]
+    do
+        case $1 in
+            *)  die 64 'Usage'
+        esac
+        shift
+    done
+
     if (($#))
     then
         for f do
@@ -72,5 +80,61 @@ got_block() {
     printf ' %02x' "$@"
     printf '\n'
 }
+
+################################################################################
+
+die() {
+    status=$?
+    ex=$1
+    shift
+
+    declare -A EX_values=(
+
+        [STATUS]=$status
+
+        # POSIX/C stdlib.h
+        [SUCCESS]=0         # Successful exit status.
+        [FAILURE]=1         # Failing exit status.
+
+        # BSD sysexits.h
+        [OK]=0              # successful termination
+
+    #   [_BASE]=64          # base value for error messages
+        [USAGE]=64          # command line usage error
+        [DATAERR]=65        # data format error
+        [NOINPUT]=66        # cannot open input
+        [NOUSER]=67         # addressee unknown
+        [NOHOST]=68         # host name unknown
+        [UNAVAILABLE]=69    # service unavailable
+        [SOFTWARE]=70       # internal software error
+        [OSERR]=71          # system error (e.g., cannot fork)
+        [OSFILE]=72         # critical OS file missing
+        [CANTCREAT]=73      # cannot create (user) output file
+        [IOERR]=74          # input/output error
+        [TEMPFAIL]=75       # temp failure; user is invited to retry
+        [PROTOCOL]=76       # remote error in protocol
+        [NOPERM]=77         # permission denied
+        [CONFIG]=78         # configuration error
+    #   [_MAX]=78           # maximum listed value
+
+        # Shell conventions
+
+        [EXECNOPERM]=126    # 'no perm' from system(), and thus used by shell, sudo, etc
+        [EXECNOEXIST]=127   # 'not found' from system(), and thus used by shell, sudo, etc
+
+        # Local conventions
+        [PASS]=0
+        [FAIL]=1
+        [BUG]=96
+        [BROKEN]=255        # broken software uses ‘exit(-1)’ ignoring that the exit status is 8-bit unsigned
+
+    )
+
+    [[ -v EX_values[${ex#EX*_}] ]] && ex=${EX_values[${ex#EX*_}]}
+    printf >&2 "$@"
+    exit $ex
+}
+
+################################################################################
 
 main "$@"
