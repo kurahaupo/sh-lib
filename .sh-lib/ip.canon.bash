@@ -61,15 +61,15 @@ fi
 # Split a 48-bit (Ethernet? MAC?) link-layer address into an array of 6 octets
 ip.ll_parts() {
     [[ $2 != *[!0-9a-fA-F:]* ]] || { printf >&2 'Invalid link-layer address "%s" (symbol other than colon and hex digits))\n' "$2" ; return 65 ; } # EX_DATAERR
-    [[ :$2: != *::* && :$2: != *:?:* && $2 != *[!:][!:][!:]* ]] || { printf >&2 'Invalid MAC address "%s" (part not 2-digit)\n' "$2" return 65 ; } # EX_DATAERR
+    [[ :$2: != *::* && :$2: != *:?:* && $2 != *[!:][!:][!:]* ]] || { printf >&2 'Invalid MAC address "%s" (part not 2-digit)\n' "$2" ; return 65 ; } # EX_DATAERR
     ip._get_parts "$1" "$2" : 16 0xff -1 link-layer
 }
 
 # Split a 32-bit IPv4 address into an array of 4 octets
 ip.v4_parts() {
-    [[ $2 != *[!.[:digit:]]* ]] || { printf >&2 'Invalid IPv4 address "%s" (symbol other than dot and digits)\n' "$2" return 65 ; } # EX_DATAERR
-    [[ $2 = *.*.*.* && $2 != *.*.*.*.* ]] || { printf >&2 'Invalid IPv4 address "%s" (wrong number of parts\n' "$2" return 65 ; } # EX_DATAERR
-    [[ .$2. != *..* ]] || { printf >&2 'Invalid IPv4 address "%s" (empty part)\n' "$2" return 65 ; } # EX_DATAERR
+    [[ $2 != *[!.[:digit:]]* ]] || { printf >&2 'Invalid IPv4 address "%s" (symbol other than dot and digits)\n' "$2" ; return 65 ; } # EX_DATAERR
+    [[ $2 = *.*.*.* && $2 != *.*.*.*.* ]] || { printf >&2 'Invalid IPv4 address "%s" (wrong number of parts\n' "$2" ; return 65 ; } # EX_DATAERR
+    [[ .$2. != *..* ]] || { printf >&2 'Invalid IPv4 address "%s" (empty part)\n' "$2" ; return 65 ; } # EX_DATAERR
     ip._get_parts "$1" "$2" . 10 255 4 IPv4
 }
 
