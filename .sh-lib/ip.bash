@@ -40,16 +40,16 @@ ip() {
                 have_gitwarn=$(( $? ? -1 : 1 ))
             fi
 
-            # have_gitwarn: negative for missing, positive for available, zero for unknown
-            if ((! have_ungetc))
-            then
-                command -v ungetc >/dev/null 2>&1 &&
-                ungetc $'\e[H'     # bound to beginning-of-line
-                have_ungetc=$(( $? ? -1 : 1 ))
-            fi
-
             if ((have_gitwarn > 0)) && command -v gitwarn >/dev/null 2>&1
             then
+                # have_ungetc: negative for missing, positive for available, zero for unknown
+                if ((! have_ungetc))
+                then
+                    command -v ungetc >/dev/null 2>&1 &&
+                    ungetc $'\e[H'     # bound to beginning-of-line
+                    have_ungetc=$(( $? ? -1 : 1 ))
+                fi
+
                 # Not in a pipeline, stop and recommend replacement
                 if ((have_ungetc > 0))
                 then _fail=()
