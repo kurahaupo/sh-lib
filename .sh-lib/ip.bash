@@ -21,16 +21,39 @@ ip() {
           *) break ;;   # stop at end of options
         esac
     done
+
+    object=${!i}
+    for o in route rule address addrlabel link ; do
+        [[ "$o" = "$object"* ]] && object = $o && break
+    done
+    ((++i))
+    action=${!i}
+    for a in add change delete flush get list ls=list replace set save show showdump restore ; do
+        [[ "${a%%=*}" = "$action"* ]] && action=${a#*=} && break
+    done
+
     if ((warn_about_oneline)) &&
         [[ addr = "$w"* ||
            link = "$w"* ||
            maddr = "$w"* ]]
     then
-        for (( ++i ; i<=$# ; i++ )) do
-            w=${!i}
-            # don't give warning if setting something
-            [[ $w = @(set|add|del|delete|flush|help) ]] && warn_about_oneline=0
-        done
+        # don't give warning if setting something
+        case $object/$action in
+          */add)      true ;;
+          */change)   true ;;
+          */delete)   true ;;
+          */flush)    true ;;
+          */get)      false ;;
+          */list)     false ;;
+          */replace)  true ;;
+          */restore)  false ;;
+          */save)     true ;;
+          */set)      true ;;
+          */show)     false ;;
+          */showdump) false ;;
+          *)          false
+        esac && warn_about_oneline=0
+
         if ((warn_about_oneline)) && [[ -t 1 ]]
         then
             # have_gitwarn: negative for missing, positive for available, zero for unknown
